@@ -21,6 +21,18 @@
 
 namespace pca9685_hardware_interface
 {
+
+struct ServoJoint
+{
+  int channel;
+  double pulse_min_us;
+  double pulse_max_us;
+  double angle_min;
+  double angle_max;
+  double command;
+  double state;
+};
+
 class Pca9685SystemHardware : public hardware_interface::SystemInterface
 {
 public:
@@ -53,9 +65,9 @@ public:
     const rclcpp::Time & time, const rclcpp::Duration & period) override;
 
 private:
-  std::vector<double> hw_commands_;
-  PiPCA9685::PCA9685 pca;
-  double command_to_duty_cycle(double command);
+  std::vector<ServoJoint> joints_;
+  std::unique_ptr<PiPCA9685::PCA9685> pca_;
+  double angle_to_pulse_ms(const ServoJoint & joint, double angle);
 };
 
 }  // namespace pca9685_hardware_interface
